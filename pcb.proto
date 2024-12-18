@@ -1,0 +1,262 @@
+syntax = "proto3";
+
+option go_package =  "./pcb";
+
+package pcb;
+
+message Transaction {
+  int64 sender = 1;
+  int64 receiver = 2;
+  int64 amount = 3;
+  int64 timestamp = 4;
+  int64 sequencenumber = 5;
+  int64 txid = 6;
+  string type = 7;
+  string sign = 8;
+  string status = 9;
+  string digest = 10;
+}
+
+
+message transactionRequest{
+  string type = 1;
+  int64 viewid = 2;
+  int64 sequencenumber = 3;
+  string digest = 4;
+  bytes sign = 5;
+  repeated Transaction transaction = 6;
+  int64 timestamp = 7;
+}
+
+// message PrepareRequest {
+//   int32 ballot_num = 1;
+//   int32 lastcommittedblock = 2;
+//   int32 leaderid = 3;
+//   repeated Transaction transactions = 4;
+// }
+
+message CSPrepareResponse{
+  bool ack = 1;
+}
+message CSPrepareRequest {
+  int64 item  = 1;
+  int64 sequencenumber = 2;
+  repeated Transaction transactions = 3;
+  int64 amount = 4;
+  string role = 5;
+}
+message AcceptRequest {
+  int32 ballot_num = 1;
+  repeated Transaction transactions = 2;
+}
+
+message AcceptResponse {
+  string status = 1;
+
+}
+
+
+message CommitResponse {
+  bool ack = 1;
+ 
+}
+message CSCommitResponse {
+
+  bool ack = 1;
+  repeated Transaction transactions = 2;
+
+}
+
+message CSCommitRequest
+{
+  int32 sequencenumber = 1;
+  int64 item = 2;
+
+  repeated Transaction transactions = 3;
+}
+
+message CSAbortRequest
+{
+  int32 ballot_num = 1;
+  repeated Transaction transactions = 2;
+}
+message CSAbortResponse
+{
+  bool ack = 1;
+  repeated Transaction transactions = 2;
+}
+message BalanceRequest {
+  int64 item = 1;
+}
+
+message BalanceResponse {
+  int64 serverid = 1;
+  int64 balance = 2;
+}
+message GetRequest {
+  int64 serverid = 1;
+}
+message GetResponse {
+repeated Transaction Transactions = 2;
+}
+message DatastoreEntry {
+  int64 key = 1;
+  string value = 2;
+}
+message ServerStatusRequest {
+  repeated int64 liveservers = 1;
+  repeated int64 byzantineservers = 2;
+}
+
+
+message ServerStatusResponse {
+  string status = 1;
+}
+message WALRequest {
+  int64 serverid = 1;
+}
+message WALResponse {
+  repeated Transaction transactions = 1;
+}
+message ConsensesRequest {
+  int64 serverid = 1;
+  int64 sequencenumber = 2;
+  int64 viewid = 3;
+  Transaction transaction = 4;
+}
+message ConsensesResponse {
+  string status = 1;
+}
+message PrePrepareRequest {
+  int64 Viewid = 1;
+  int64 sequencenumber = 2;
+  string Digest = 3;
+  string serversign = 4;
+  int64 serverid = 5;
+  repeated Transaction transaction = 6;
+}
+
+message PrePrepareResponse {
+  int64 sequencenumber = 1;
+  int64 serverid = 2;
+  bool  accepted = 3;
+  string reason = 4;
+  string digest = 5;
+  int64 viewid = 6;
+  repeated Transaction transaction = 7;
+
+}
+
+message PrepareRequest {
+  int64 viewid = 1;
+  int64 sequencenumber = 2;
+  string Digest = 3;
+  int64 serversign = 4;
+  int64 serverid = 5;
+  repeated Transaction transaction = 6;
+}
+
+message Prepared {
+  int64 sequencenumber = 1;
+  int64 serverid = 2;
+  bool accepted = 3;
+  string reason = 4;
+  string digest = 5;
+  int64 viewid = 6;
+  repeated Transaction transaction = 7;
+
+}
+
+service pcbService {
+
+rpc Prepare(PrepareRequest) returns (Prepared);
+rpc Commit(commitRequest) returns (CommitResponse);
+rpc SubmitTransaction(transactionRequest) returns (Reply);
+rpc CSPrepare(CSPrepareRequest) returns (CSPrepareResponse);
+rpc CSCommit(CSCommitRequest) returns (CSCommitResponse);
+rpc CSAbort(CSAbortRequest) returns (CSAbortResponse);
+rpc GetBalance (BalanceRequest) returns (BalanceResponse);
+rpc Get(GetRequest) returns (GetResponse);
+rpc UpdataServerStatus(ServerStatusRequest)  returns (ServerStatusResponse);
+// rpc GetWAL(WALRequest) returns (WALResponse);
+rpc Consensus(ConsensesRequest) returns (ConsensesResponse);
+rpc PrePrepare(PrePrepareRequest) returns (PrePrepareResponse);
+
+}
+
+
+
+message broadcast {
+  oneof msg {
+    PrePrepareRequest prePrepareBroadcast = 1;
+    PrepareRequest preparebroadcast = 2;
+    commitRequest commitbroadcast = 3;
+}
+}
+
+
+message Response {
+  string message = 1;
+}
+
+
+
+
+message commitRequest {
+  int64 viewid = 1;
+  int64 sequencenumber = 2;
+  string Digest = 3;
+  int64 serverid = 4;
+  repeated Transaction transaction = 5;
+}
+
+
+message commit {
+  int64 viewid = 1;
+  int64 sequencenumber = 2;
+  string Digest = 3;
+  int64 serverid = 4;
+  repeated Transaction transaction = 5;
+}
+message balrequest {
+  int64 clienid = 1;
+  int64 serverid = 2;
+}
+message balresponse {
+  int64 balance = 1;
+  int64 clienid = 2;
+  int64 serverid = 3;
+}
+
+message Reply {
+  string response = 1;
+  int64 viewid = 2;
+  int64 timestamp = 3;
+  int64 serverid = 4;
+  int64 sequencenumber = 5;
+  int64  clientid = 6;
+  Transaction transaction = 7;
+  
+}
+
+message transactionResponse {
+  string response = 1;
+
+}
+
+message statusrequest{
+  int64 Sequencenumber = 1;
+}
+
+
+message statusRequest{
+  int64 sequencenumber = 1;
+}
+message statusReponse{
+  string status = 1;
+  int64 sequencenumber = 2;
+  int64 serverid = 3;
+
+  
+}
+message Empty {}
